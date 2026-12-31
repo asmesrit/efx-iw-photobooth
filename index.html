@@ -63,13 +63,14 @@
 
   /* Header */
   .hero{text-align:center;margin-bottom:20px}
-  .badge{
-    display:inline-flex;align-items:center;gap:7px;
-    padding:5px 13px;border-radius:999px;
-    background:rgba(241,92,42,.16);border:1px solid rgba(241,92,42,.44);
-    color:#ffb89e;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-    margin-bottom:10px;
+  .logos{
+    display:flex;align-items:center;justify-content:center;
+    gap:clamp(12px,4vw,36px);margin:0 0 18px;
   }
+  .logos img{display:block;height:auto}
+  .logo-srit{width:clamp(66px,21vw,116px)}
+  .logo-efx{width:clamp(78px,25vw,138px)}
+  .logo-iw{width:clamp(96px,31vw,180px);clip-path:inset(0 0 0 2%)}   /* trims the stray line on the file's left edge */
   .hero h1{
     margin:0;
     line-height:1.12;
@@ -317,9 +318,10 @@
 
 <div class="app">
   <header class="hero">
-    <div class="badge">
-      <svg width="13" height="13" aria-hidden="true"><use href="#i-nut"/></svg>
-      <span>Innovation Weekend 2.0</span>
+    <div class="logos">
+      <img class="logo-srit" src="asmesritwhite.png" width="2963" height="1960" alt="ASME SRIT Student Section">
+      <img class="logo-efx" src="efx%20india%20logo.png" width="1722" height="861" alt="ASME EFx India">
+      <img class="logo-iw" src="iw%20logo.svg" width="244" height="72" alt="Innovation Weekend 2.0">
     </div>
     <h1>
       <span class="hero-main">
