@@ -1,7 +1,7 @@
 // Shared totals for the photo booth, kept in Upstash Redis (connected through Vercel).
 // GET  /api/count              -> { visitors, creators }
-// POST /api/count?event=visit  -> adds one visitor, returns the totals
-// POST /api/count?event=photo  -> adds one person who made a photo, returns the totals
+// POST /api/count?event=visit  -> adds one visit, returns the totals
+// POST /api/count?event=photo  -> adds one created photo, returns the totals
 const FIELDS = new Map([["visit", "visitors"], ["photo", "creators"]]);
 
 export default async function handler(req, res) {

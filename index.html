@@ -338,7 +338,7 @@
     <p>Add your photo, frame it the way you like, and download instantly.</p>
     <div class="stats" id="stats" hidden>
       <span>Visitors: <b id="statVisitors">0</b></span>
-      <span>People who made a photo: <b id="statCreators">0</b></span>
+      <span>Photos created: <b id="statCreators">0</b></span>
     </div>
   </header>
 
@@ -751,27 +751,31 @@ $("camShoot").onclick = async () => {
   closeCamera();
 };
 
-// Live totals: each browser counts once as a visitor and once as a creator
+// Live totals: every page visit, and every new photo that is downloaded or shared
 function showStats(t) {
   $("statVisitors").textContent = t.visitors.toLocaleString();
   $("statCreators").textContent = t.creators.toLocaleString();
   $("stats").hidden = false;
 }
 
-const counted = new Set();
 async function count(event) {
-  const flag = "photobooth-" + event;
-  let seen = counted.has(event);
-  try { seen = seen || localStorage.getItem(flag) === "1"; } catch {}
-  counted.add(event);
   try {
-    const r = await fetch(seen ? "/api/count" : "/api/count?event=" + event, { method: seen ? "GET" : "POST" });
+    const r = await fetch("/api/count?event=" + event, { method: "POST" });
     if (!r.ok) throw new Error("Counter responded " + r.status);
     showStats(await r.json());
-    if (!seen) { try { localStorage.setItem(flag, "1"); } catch {} }
+    return true;
   } catch {
-    if (!seen) counted.delete(event);   // not counted, so a later try may count it
+    return false;
   }
+}
+
+// Downloading and sharing the same photo counts once; a new photo counts again
+let countedPhoto = null;
+async function countPhoto() {
+  const current = photo;
+  if (countedPhoto === current) return;
+  countedPhoto = current;
+  if (!await count("photo") && countedPhoto === current) countedPhoto = null;   // let a later try count it
 }
 
 const FILE_NAME = "bolt-photobooth.jpg";
@@ -786,7 +790,7 @@ function download(blob) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  count("photo");
+  countPhoto();
 }
 
 $("save").onclick = async () => {
@@ -807,7 +811,7 @@ $("share").onclick = async () => {
     try {
       await navigator.share(data);
       $("msg").textContent = "Shared!";
-      count("photo");
+      countPhoto();
       return;
     } catch (err) {
       if (err.name === "AbortError") return;   // closed the share sheet
